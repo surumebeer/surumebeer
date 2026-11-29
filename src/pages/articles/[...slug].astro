@@ -8,7 +8,8 @@ import { getPublishedArticles } from '../../lib/tags';
 
 export const getStaticPaths = (async () => {
   const articles = await getPublishedArticles();
-  return articles.map((article) => ({
+  // 外部に本文がある記事は一覧から外部 URL へ直接飛ばすので、詳細ページは作らない。
+  return articles.filter(({ data }) => data.externalUrl === undefined).map((article) => ({
     params: { slug: article.id },
     props: { article },
   }));

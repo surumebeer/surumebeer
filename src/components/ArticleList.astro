@@ -1,7 +1,7 @@
 ---
 import TagList from './TagList.astro';
 import { withBase } from '../lib/url';
-import { formatDate } from '../lib/article-utils';
+import { externalUrlHost, formatDate } from '../lib/article-utils';
 import type { Article } from '../lib/tags';
 
 interface Props {
@@ -16,19 +16,33 @@ const { articles } = Astro.props;
     <p class="empty">記事はまだありません。</p>
   ) : (
     <ul class="article-list">
-      {articles.map((article) => (
+      {articles.map((article) => {
+        const { externalUrl } = article.data;
+        const host = externalUrl === undefined ? null : externalUrlHost(externalUrl);
+        return (
         <li class="article-card">
           <h2 class="article-card__title">
-            <a href={withBase(`/articles/${article.id}/`)}>{article.data.title}</a>
+            {
+              externalUrl === undefined ? (
+                <a href={withBase(`/articles/${article.id}/`)}>{article.data.title}</a>
+              ) : (
+                <a href={externalUrl} rel="noopener">
+                  {article.data.title}
+                  <span class="article-card__external" aria-hidden="true">↗</span>
+                </a>
+              )
+            }
           </h2>
           <p class="article-card__meta">
             <time datetime={article.data.pubDate.toISOString()}>
               {formatDate(article.data.pubDate)}
             </time>
+            {host !== null && <span class="article-card__host"> / {host} で読む</span>}
           </p>
           <TagList tags={article.data.tags} />
         </li>
-      ))}
+        );
+      })}
     </ul>
   )
 }

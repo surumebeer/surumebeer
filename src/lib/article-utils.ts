@@ -64,3 +64,17 @@ export function validateArticlePath(id: string, pubDate: Date): ArticlePath {
 
   return parsed;
 }
+
+/**
+ * 外部サービス（sizu.me など）に置いた記事の URL からホスト名を取り出す。
+ * 一覧で「どこに飛ぶのか」を示すラベルに使う。
+ * http(s) の絶対 URL でなければ null を返す。
+ */
+export function externalUrlHost(url: string): string | null {
+  if (!URL.canParse(url)) return null;
+
+  const parsed = new URL(url);
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+
+  return parsed.hostname;
+}

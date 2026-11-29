@@ -78,8 +78,17 @@ pubDate: 2026-09-06    # required, date only — must match the directories
 updatedDate: 2026-09-07 # optional, date only
 tags: ['Astro', 'TypeScript']  # optional, defaults to []
 draft: false           # optional, defaults to false
+externalUrl: https://sizu.me/...  # optional, http(s) absolute URL
 ---
 ```
+
+`externalUrl` marks an article whose body lives elsewhere (e.g. a sizu.me post). It is
+listed in `/articles/` and on tag pages like any other article, but the title links
+straight to the external URL (with a `↗` and "{host} で読む" label), and
+`[...slug].astro` builds **no detail page** for it — the Markdown body is ignored. The
+file still has to sit at `YYYY/MM/DD/slug.md` matching `pubDate`. The URL is validated by
+`externalUrlHost()` in `src/lib/article-utils.ts`, so a relative or non-http(s) URL fails
+the build.
 
 `pubDate` must match the `YYYY/MM/DD` directories the file sits in.
 

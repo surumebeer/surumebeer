@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  externalUrlHost,
   formatDate,
   parseArticlePath,
   validateArticlePath,
@@ -76,5 +77,24 @@ describe('validateArticlePath', () => {
       () => validateArticlePath('2026/09/06/hello', new Date('2026-01-02')),
       /2026-01-02/,
     );
+  });
+});
+
+describe('externalUrlHost', () => {
+  it('https の URL からホスト名を返す', () => {
+    assert.equal(externalUrlHost('https://sizu.me/someone/posts/abc123'), 'sizu.me');
+  });
+
+  it('http も受け付ける', () => {
+    assert.equal(externalUrlHost('http://example.com/a'), 'example.com');
+  });
+
+  it('相対パスは null', () => {
+    assert.equal(externalUrlHost('/articles/2026/09/06/a/'), null);
+  });
+
+  it('http(s) 以外のスキームは null', () => {
+    assert.equal(externalUrlHost('javascript:alert(1)'), null);
+    assert.equal(externalUrlHost('mailto:a@example.com'), null);
   });
 });
