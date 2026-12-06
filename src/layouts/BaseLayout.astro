@@ -19,6 +19,16 @@ const siteName = 'surumebeer';
 const pageTitle = title === siteName ? siteName : `${title} | ${siteName}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 const year = new Date().getFullYear();
+
+/**
+ * Cloudflare Web Analytics のサイトトークン（ダッシュボードの JS スニペットにある token）。
+ * 公開される値なので秘密にする必要はない。空ならタグを出さない。
+ * `npm run dev` では自分のアクセスを数えないよう、本番ビルドのときだけ出す。
+ * フッターの計測の注記はトークンがあれば dev でも出す（見た目の確認用）。
+ */
+const cfBeaconToken = 'f3f2a693926747ff965c5f2ac3f8db79';
+const analyticsEnabled = cfBeaconToken !== '';
+const analytics = import.meta.env.PROD && analyticsEnabled;
 ---
 
 <!doctype html>
@@ -38,12 +48,29 @@ const year = new Date().getFullYear();
     <meta property="og:type" content="website" />
     {!noindex && <meta property="og:url" content={canonical.href} />}
     {description && <meta property="og:description" content={description} />}
+    {analytics && (
+      <script
+        is:inline
+        type="module"
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}
+      ></script>
+    )}
   </head>
   <body>
     <Nav />
     <main class="site-main">
       <slot />
     </main>
-    <footer class="site-footer">&copy; {year} {siteName}</footer>
+    <footer class="site-footer">
+      <p>&copy; {year} {siteName}</p>
+      {analyticsEnabled && (
+        <p class="site-footer__note">
+          このサイトは
+          <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare Web Analytics</a>
+          でアクセスを計測しています（Cookie は使用しません）。
+        </p>
+      )}
+    </footer>
   </body>
 </html>
