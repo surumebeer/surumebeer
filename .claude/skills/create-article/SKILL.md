@@ -1,11 +1,13 @@
 ---
 name: create-article
-description: このリポジトリ（Astro 7 のブログ）に記事の空テンプレートを作る。「記事を書きたい」「〜という記事の雛形を作って」「新しい記事を追加」といった依頼で使う。main から専用ブランチを切り、src/content/articles/YYYY/MM/DD/{slug}.md を frontmatter だけの状態で生成する。
+description: このリポジトリ（Astro 7 のブログ）に記事の空テンプレートを作る。「記事を書きたい」「〜という記事の雛形を作って」「新しい記事を追加」といった依頼で使う。main から専用ブランチを切り、`npm run new` で src/content/articles/YYYY/MM/DD/{slug}.md を生成する。
 ---
 
 # create-article
 
-`src/content/articles/{YYYY}/{MM}/{DD}/{slug}.md` に、**frontmatter だけの空の記事**を作る。
+`src/content/articles/{YYYY}/{MM}/{DD}/{slug}.md` に空の記事を作る。
+ファイルは**必ず `npm run new`（`scripts/new-article.mjs`）で作る**。手でファイルを書かない —
+パス・`pubDate`・YAML のエスケープ・日付の妥当性・上書き防止はスクリプトが面倒を見る。
 本文は書かない。ユーザーがこれから書くための足場を用意するだけ。
 
 このパスがそのまま URL になる。
@@ -44,27 +46,18 @@ git switch -c create/aritcles/<YYYY-MM-DD>/<slug>
 ## 3. ファイルを作る
 
 ```bash
-mkdir -p src/content/articles/<YYYY>/<MM>/<DD>
+npm run new -- <slug> --date <YYYY-MM-DD> --title "<title>" \
+  --description "<description>" [--tags "タグ1,タグ2"] [--publish] [--external <URL>]
 ```
 
-`templates/article.md` を雛形として `<slug>.md` に置き、以下を置換する。
-
-- `__TITLE__` / `__DESCRIPTION__` / `__PUBDATE__`
-- `tags` / `draft` は指示があったときだけ書き換える
-
-**値は YAML として安全な形で書く。** タイトルや description に `:` `#` `[` `{` `&` `*`
-引用符・改行などが入ると、素の置換では YAML が壊れる。迷ったらシングルクォートで囲み、
-値の中のシングルクォートは `''` に二重化する（`It's` → `'It''s'`）。改行は含めない。
-タグも同じで、`templates/article.md` にならい `tags: ['Astro', 'TypeScript']` の形で書く。
-
-注意点:
-
-- **月・日は 2 桁ゼロ埋め**。`2026/9/6` は `parseArticlePath()` の正規表現に落ちてビルドが止まる。
-- `pubDate` はディレクトリの日付と**必ず一致**させる。食い違うと
-  `validateArticlePath()`（`src/lib/article-utils.ts`）がビルドを失敗させる。
-- `pubDate` / `updatedDate` は**時刻を書かない**。`2026-09-06T10:00:00+09:00` はスキーマが弾く。
-- 同じパスに既にファイルがあれば**上書きしない**。ユーザーに伝えて指示を仰ぐ。
-- 存在しない日付（`2026/02/30` など）も弾かれる。
+- 既定は `draft: true`。「すぐ公開」と言われたときだけ `--publish`。
+- sizu.me など外部に本文がある記事なら `--external <URL>`（本文なし・詳細ページなしの記事になる）。
+- 値はシェル引数として渡すだけでよい。YAML のエスケープはスクリプトが JSON 文字列で書くので安全。
+- slug が不正・存在しない日付・同名ファイルが既にある場合はエラーで止まる。
+  エラーが出たら回避策を勝手に取らず、内容をユーザーに伝えて指示を仰ぐ。
+- 標準出力に作成したファイルのパスが出る。
+- 引数なしの `npm run new` は「今日・slug `test`・タイトル空」の雛形を作る（ユーザーが手で使う用）。
+  このスキルでは slug とタイトルを決めてから渡す。
 
 ## 4. タグを入れる場合
 
