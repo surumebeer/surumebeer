@@ -1,0 +1,17 @@
+{
+  "name": "minifier-benchmark",
+  "version": "1.0.0",
+  "description": "Terser minification benchmark and test environment",
+  "main": "index.js",
+  "scripts": {
+    "minify": "node minify.js",
+    "test": "node test.js"
+  },
+  "keywords": ["minifier", "terser", "benchmark"],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "terser": "^5.31.0"
+  }
+}
