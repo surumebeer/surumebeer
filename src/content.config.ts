@@ -33,7 +33,7 @@ const dateOnly = z.coerce
  * 一覧やタグには並ぶが詳細ページは作らず、リンク先は外部 URL になる。
  */
 const articles = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/articles' }),
+  loader: glob({ pattern: '*/*/*/*.md', base: './src/content/articles' }),
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),
