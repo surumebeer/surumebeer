@@ -26,7 +26,7 @@ const year = new Date().getFullYear();
  * `npm run dev` では自分のアクセスを数えないよう、本番ビルドのときだけ出す。
  * フッターの計測の注記はトークンがあれば dev でも出す（見た目の確認用）。
  */
-const cfBeaconToken = 'f3f2a693926747ff965c5f2ac3f8db79';
+const cfBeaconToken: string = 'f3f2a693926747ff965c5f2ac3f8db79';
 const analyticsEnabled = cfBeaconToken !== '';
 const analytics = import.meta.env.PROD && analyticsEnabled;
 ---
